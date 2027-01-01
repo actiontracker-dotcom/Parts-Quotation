@@ -200,6 +200,9 @@ export default function QuotationDetailsModal({ quotationNo, onClose }) {
                   <InfoItem label="Order Status" value={data.followup.orderStatus} />
                   <InfoItem label="Order Number" value={data.followup.orderNumber} />
                   <InfoItem label="Order Received Date" value={formatDate(data.followup.orderReceivedDate)} />
+                  {data.followup.expectedDeliveryDate && (
+                    <InfoItem label="Expected Delivery Date" value={formatDate(data.followup.expectedDeliveryDate)} />
+                  )}
                   <div className="sm:col-span-2 lg:col-span-3">
                     <InfoItem label="Remark" value={data.followup.remarkForOrderReceived} />
                   </div>

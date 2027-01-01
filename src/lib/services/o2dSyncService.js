@@ -56,9 +56,10 @@ export function buildO2dPayload(quotation) {
       partyRefDt: q.partyReferenceDate || "",
       quotationFollowupBy: q.quotationFollowUpBy || "",
 
-      // Followup level — 2 fields
+      // Followup level — 3 fields
       remarkForOrderReceived: followup.remarkForOrderReceived || "",
       orderNumber: followup.orderNumber || "",
+      expectedDeliveryDate: followup.expectedDeliveryDate || "",
     },
     items: items.map((item, index) => ({
       // Already sending — 10 fields
@@ -82,6 +83,7 @@ export function buildO2dPayload(quotation) {
     termsOfDelivery: q.termsOfDelivery || "",
     orderDate: q.quotationDate || "",
     orderReceivedDate: followup.orderReceivedDate || "",
+    expectedDeliveryDate: followup.expectedDeliveryDate || "",
   };
 }
 

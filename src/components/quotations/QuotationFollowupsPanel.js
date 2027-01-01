@@ -31,6 +31,8 @@ const COLUMN_ORDER = [
   "Order Status",
   "Order Number",
   "Order Received date",
+  "Expected Delivery Date",
+  "Expected Delivery date",
   "Order Date",
   "Remark for Order",
   "Attach Order PDF",
@@ -50,6 +52,8 @@ const COLUMN_LABELS = {
   "Order Status": "Order Status",
   "Order Number": "Order Number",
   "Order Received date": "Order Received Date",
+  "Expected Delivery Date": "Expected Delivery Date",
+  "Expected Delivery date": "Expected Delivery Date",
   "Order Date": "Order Date",
   "Remark for Order": "Remark for Order",
   "Attach Order PDF": "Attach Order PDF",
@@ -333,7 +337,7 @@ export default function QuotationFollowupsPanel({ quotationNo, onDataChanged }) 
                           isFullWidthRemark ||
                           (isLong && !isRemark) ||
                           (isOrderRecord &&
-                            (col.key === "Order Received date" || col.key === "Order Date"));
+                            (col.key === "Order Received date" || col.key === "Expected Delivery Date" || col.key === "Expected Delivery date" || col.key === "Order Date"));
                         const showNoteBox = isFullWidthRemark || (isRemark && isLong);
 
                         return (

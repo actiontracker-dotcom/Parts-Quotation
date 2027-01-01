@@ -980,6 +980,7 @@ const DATA_SHEET_HEADERS = [
   "Next followup Status",
   "Order Status",
   "Order received Date",
+  "Expected Delivery Date",
   "Remark for Order Received",
   "Order Number",
 ];
@@ -1387,6 +1388,7 @@ export async function loadQuotations() {
         nextFollowupStatus: getCellValue(row, headers, "Next followup Status"),
         orderStatus: getCellValue(row, headers, "Order Status"),
         orderReceivedDate: normalizeToCanonicalDate(getCellValue(row, headers, "Order received Date")),
+        expectedDeliveryDate: normalizeToCanonicalDate(getCellValue(row, headers, "Expected Delivery Date") || getCellValue(row, headers, "Expected Delivery date")),
         remarkForOrderReceived: getCellValue(row, headers, "Remark for Order Received"),
         orderNumber: getCellValue(row, headers, "Order Number"),
       };
@@ -1511,6 +1513,7 @@ const FOLLOWUP_FORM_HEADERS = [
   "Order Status",
   "Attach Order PDF",
   "Order Received date",
+  "Expected Delivery Date",
   "Remark for Order",
   "Order Number",
   "Order Date",
@@ -1570,6 +1573,7 @@ export async function buildFollowupFormRow(data) {
     "Order Status": data.orderStatus,
     "Attach Order PDF": data.attachOrderPDF,
     "Order Received date": toSheetDate(data.orderReceivedDate),
+    "Expected Delivery Date": toSheetDate(data.expectedDeliveryDate),
     "Remark for Order": data.remarkForOrder,
     "Order Number": data.orderNumber,
     "Order Date": toSheetDate(data.orderDate),
@@ -1942,6 +1946,7 @@ export async function updateQuotationOrderStatus(quotationNo, data) {
       "Order Status": data.orderStatus || "",
       "Order Number": data.orderNumber || "",
       "Order received Date": toSheetDate(data.orderReceivedDate || ""),
+      "Expected Delivery Date": toSheetDate(data.expectedDeliveryDate || ""),
       "Remark for Order Received": data.remarkForOrder || "",
     };
     // Terminal statuses close the follow-up lifecycle. Clear the Data-sheet
@@ -1970,6 +1975,7 @@ export async function updateQuotationOrderStatus(quotationNo, data) {
       orderStatus: data.orderStatus || "",
       orderNumber: data.orderNumber || "",
       orderReceivedDate: data.orderReceivedDate || "",
+      expectedDeliveryDate: data.expectedDeliveryDate || "",
       remarkForOrder: data.remarkForOrder || "",
     });
     return { success: true, data: dataResult, history };

@@ -83,6 +83,9 @@ function validateOrderStatus(body) {
   if (!stringValue(body.orderStatus)) {
     errors.orderStatus = "Order status is required.";
   }
+  if (stringValue(body.orderStatus) === "Won" && !stringValue(body.expectedDeliveryDate)) {
+    errors.expectedDeliveryDate = "Expected delivery date is required.";
+  }
   return errors;
 }
 
@@ -116,6 +119,9 @@ export async function POST(request, { params }) {
   }
   if (body.orderReceivedDate) {
     body.orderReceivedDate = normalizeToCanonicalDate(body.orderReceivedDate);
+  }
+  if (body.expectedDeliveryDate) {
+    body.expectedDeliveryDate = normalizeToCanonicalDate(body.expectedDeliveryDate);
   }
 
   const submissionType = stringValue(body.submissionType);
@@ -195,6 +201,7 @@ export async function POST(request, { params }) {
         orderStatus: stringValue(body.orderStatus),
         orderNumber: stringValue(body.orderNumber),
         orderReceivedDate: stringValue(body.orderReceivedDate),
+        expectedDeliveryDate: stringValue(body.expectedDeliveryDate),
         remarkForOrder: stringValue(body.remarkForOrder),
       });
 

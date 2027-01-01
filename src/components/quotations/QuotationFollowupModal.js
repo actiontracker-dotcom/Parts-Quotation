@@ -21,6 +21,7 @@ const EMPTY_ORDER_FORM = {
   orderStatus: "",
   orderNumber: "",
   orderReceivedDate: "",
+  expectedDeliveryDate: "",
   remarkForOrder: "",
 };
 
@@ -56,7 +57,7 @@ export default function QuotationFollowupModal({ quotationNo, orderStatus = "", 
   function updateOrder(field, value) {
     // Normalize date fields from YYYY-MM-DD (HTML input) to DD/MM/YYYY (canonical)
     let normalizedValue = value;
-    if (field === "orderReceivedDate") {
+    if (field === "orderReceivedDate" || field === "expectedDeliveryDate") {
       normalizedValue = fromDateInputToCanonical(value);
     }
     setOrderForm((prev) => ({ ...prev, [field]: normalizedValue }));
@@ -207,8 +208,17 @@ export default function QuotationFollowupModal({ quotationNo, orderStatus = "", 
 
     setSubmitError(null);
     setFieldErrors({});
+
+    const errors = {};
     if (!orderForm.orderStatus.trim()) {
-      setFieldErrors({ orderStatus: "Order status is required." });
+      errors.orderStatus = "Order status is required.";
+    }
+    if (orderForm.orderStatus.trim() === "Won" && !orderForm.expectedDeliveryDate.trim()) {
+      errors.expectedDeliveryDate = "Expected delivery date is required.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
@@ -220,6 +230,7 @@ export default function QuotationFollowupModal({ quotationNo, orderStatus = "", 
         orderStatus: orderForm.orderStatus.trim(),
         orderNumber: orderForm.orderNumber.trim(),
         orderReceivedDate: orderForm.orderReceivedDate.trim(),
+        expectedDeliveryDate: orderForm.expectedDeliveryDate.trim(),
         remarkForOrder: orderForm.remarkForOrder.trim(),
       });
       saved = true;
@@ -362,6 +373,16 @@ export default function QuotationFollowupModal({ quotationNo, orderStatus = "", 
                 onChange={(e) => updateOrder("orderReceivedDate", e.target.value)}
                 error={fieldErrors.orderReceivedDate}
               />
+              {orderForm.orderStatus === "Won" && (
+                <Input
+                  label="Expected Delivery Date"
+                  required
+                  type="date"
+                  value={fromCanonicalToDateInput(orderForm.expectedDeliveryDate)}
+                  onChange={(e) => updateOrder("expectedDeliveryDate", e.target.value)}
+                  error={fieldErrors.expectedDeliveryDate}
+                />
+              )}
               <Textarea
                 label="Remark"
                 rows={3}
