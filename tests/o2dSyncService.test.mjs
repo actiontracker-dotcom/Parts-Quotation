@@ -42,7 +42,7 @@ for (const [input, expected] of [
       assert.equal(request.options.method, "POST");
       const payload = JSON.parse(request.options.body);
       assert.equal(payload.expectedDeliveryDate, expected);
-      assert.equal(payload.customer.expectedDeliveryDate, expected);
+      assert.equal(payload.customer.expectedDeliveryDate, input);
 
       assert.equal(payload.quotationNo, "TEST/Q000001");
       assert.equal(payload.customer.customerName, "Test Customer");
@@ -68,19 +68,27 @@ for (const [input, expected] of [
 }
 
 for (const input of ["29/02/2027", "31/02/2027", "", "2027-02-29", "2027-13-01"]) {
-  test(`sync rejects invalid or missing date ${JSON.stringify(input)}`, async () => {
+  test(`sync continues without root date for ${JSON.stringify(input)}`, async () => {
     const previousUrl = process.env.O2D_SYNC_API_URL;
     const previousSecret = process.env.O2D_SYNC_SECRET;
     const previousFetch = globalThis.fetch;
-    let calls = 0;
+    let request;
     try {
       process.env.O2D_SYNC_API_URL = "https://mock.invalid/api/sync/quotations";
       process.env.O2D_SYNC_SECRET = "test-only";
-      globalThis.fetch = async () => { calls++; throw new Error("unexpected request"); };
+      globalThis.fetch = async (url, options) => {
+        request = { url, options };
+        return { ok: true, json: async () => ({ orderId: "mock-order" }) };
+      };
       const result = await syncToO2d(quotation(input));
-      assert.equal(result.success, false);
-      assert.match(result.error, /expectedDeliveryDate/);
-      assert.equal(calls, 0);
+      assert.equal(result.success, true);
+      assert.equal(new URL(request.url).pathname, "/api/sync/quotations");
+      const payload = JSON.parse(request.options.body);
+      assert.equal(Object.hasOwn(payload, "expectedDeliveryDate"), false);
+      assert.equal(payload.customer.expectedDeliveryDate, input);
+      assert.equal(payload.customer.customerName, "Test Customer");
+      assert.equal(payload.items[0].partNo, "TEST-PART");
+      assert.equal(payload.paymentTerms, "Advance");
     } finally {
       globalThis.fetch = previousFetch;
       if (previousUrl === undefined) delete process.env.O2D_SYNC_API_URL;

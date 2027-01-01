@@ -15,20 +15,18 @@
 
 const TIMEOUT_MS = 12000;
 
-// Parse calendar components directly so the selected day cannot shift with the
-// server's timezone. An invalid or missing date stays invalid for validation.
 function toO2dDate(value) {
   const text = typeof value === "string" ? value.trim() : "";
   const dmy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (!dmy && !iso) return null;
+  if (!dmy && !iso) return "";
 
   const year = Number(dmy ? dmy[3] : iso[1]);
   const month = Number(dmy ? dmy[2] : iso[2]);
   const day = Number(dmy ? dmy[1] : iso[3]);
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return null;
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) return "";
 
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
@@ -42,7 +40,7 @@ function toO2dDate(value) {
  */
 export function buildO2dPayload(quotation) {
   const { quotationNo, customer, quotation: q, followup, items } = quotation;
-  const expectedDeliveryDate = toO2dDate(followup.expectedDeliveryDate);
+  const normalizedExpectedDeliveryDate = toO2dDate(followup.expectedDeliveryDate);
 
   return {
     quotationNo,
@@ -78,7 +76,7 @@ export function buildO2dPayload(quotation) {
       // Followup level — 3 fields
       remarkForOrderReceived: followup.remarkForOrderReceived || "",
       orderNumber: followup.orderNumber || "",
-      expectedDeliveryDate,
+      expectedDeliveryDate: followup.expectedDeliveryDate || "",
     },
     items: items.map((item, index) => ({
       // Already sending — 10 fields
@@ -102,7 +100,7 @@ export function buildO2dPayload(quotation) {
     termsOfDelivery: q.termsOfDelivery || "",
     orderDate: q.quotationDate || "",
     orderReceivedDate: followup.orderReceivedDate || "",
-    expectedDeliveryDate,
+    ...(normalizedExpectedDeliveryDate ? { expectedDeliveryDate: normalizedExpectedDeliveryDate } : {}),
   };
 }
 
@@ -116,9 +114,6 @@ function validatePayload(payload) {
   }
   if (!payload.quotationNo || typeof payload.quotationNo !== "string" || !payload.quotationNo.trim()) {
     return { valid: false, error: "quotationNo is required" };
-  }
-  if (!payload.expectedDeliveryDate) {
-    return { valid: false, error: "expectedDeliveryDate must be a valid calendar date" };
   }
   if (!payload.items || !Array.isArray(payload.items) || payload.items.length === 0) {
     return { valid: false, error: "items must be a non-empty array" };
